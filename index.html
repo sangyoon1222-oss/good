@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>감정조절 능력 자가진단 테스트</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #4F7FD4;
+    --primary-light: #EBF1FB;
+    --primary-dark: #2C5BAF;
+    --teal: #1D9E75;
+    --teal-light: #E6F6F0;
+    --amber: #BA7517;
+    --amber-light: #FDF3E0;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --pink: #C04C7A;
+    --pink-light: #FBEAF0;
+    --purple: #6B5DD3;
+    --purple-light: #EEEDFE;
+    --text: #1A1A2E;
+    --text-muted: #666680;
+    --text-hint: #9999AA;
+    --border: #E4E4EE;
+    --bg: #F7F7FC;
+    --white: #FFFFFF;
+    --shadow: 0 2px 16px rgba(79,127,212,0.10);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+    line-height: 1.7;
+  }
+
+  .page-header {
+    background: linear-gradient(135deg, #4F7FD4 0%, #6B5DD3 100%);
+    padding: 40px 20px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+  }
+  .page-header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -30px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.22);
+    color: #fff;
+    font-size: 12px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    letter-spacing: 0.03em;
+  }
+  .page-header h1 {
+    color: #fff;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .page-header p {
+    color: rgba(255,255,255,0.85);
+    font-size: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .container {
+    max-width: 580px;
+    margin: -28px auto 40px;
+    padding: 0 16px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Progress */
+  .progress-wrap { background: var(--white); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-label { font-size: 13px; color: var(--text-muted); }
+  .progress-num { font-size: 13px; font-weight: 600; color: var(--primary); }
+  .progress-bar-track { background: var(--primary-light); border-radius: 10px; height: 7px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--primary), var(--purple)); transition: width 0.4s ease; }
+
+  /* Question card */
+  .q-card { background: var(--white); border-radius: var(--radius); padding: 24px 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .q-dim-badge { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 10px; margin-bottom: 12px; font-weight: 600; }
+  .q-text { font-size: 17px; font-weight: 600; color: var(--text); line-height: 1.6; margin-bottom: 20px; }
+  .q-options { display: flex; flex-direction: column; gap: 9px; }
+  .q-option input { display: none; }
+  .q-option label {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    position: relative;
+  }
+  .q-option label:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+  .q-option input:checked + label { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 600; }
+  .opt-circle {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid currentColor; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .q-option input:checked + label .opt-circle::after {
+    content: ''; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--primary);
+  }
+  .opt-emoji { font-size: 16px; }
+  .warn-msg { font-size: 12px; color: var(--coral); margin-top: 8px; display: none; }
+
+  /* Nav buttons */
+  .nav-wrap { display: flex; gap: 10px; }
+  .btn {
+    flex: 1; padding: 14px;
+    border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .btn-prev { background: var(--white); color: var(--text-muted); }
+  .btn-prev:hover { background: var(--bg); }
+  .btn-prev:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-next { background: linear-gradient(135deg, var(--primary), var(--purple)); color: #fff; border-color: transparent; }
+  .btn-next:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(79,127,212,0.3); }
+
+  /* Result section */
+  #result-section { display: none; }
+
+  .result-top { background: linear-gradient(135deg, #4F7FD4 0%, #6B5DD3 100%); border-radius: var(--radius); padding: 28px 20px; text-align: center; box-shadow: var(--shadow); margin-bottom: 16px; color: #fff; }
+  .result-badge { background: rgba(255,255,255,0.22); display: inline-block; font-size: 12px; padding: 4px 14px; border-radius: 20px; margin-bottom: 12px; }
+  .result-score { font-size: 56px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .result-score-max { font-size: 16px; opacity: 0.7; margin-bottom: 14px; }
+  .result-type-name { font-size: 14px; opacity: 0.85; margin-bottom: 6px; }
+  .result-title { font-size: 22px; font-weight: 700; }
+
+  .dim-card { background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .dim-card-title { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; font-weight: 600; }
+  .dim-row { margin-bottom: 14px; }
+  .dim-row:last-child { margin-bottom: 0; }
+  .dim-row-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .dim-name { font-weight: 600; }
+  .dim-score { color: var(--text-muted); }
+  .dim-bar-track { background: var(--bg); border-radius: 10px; height: 8px; overflow: hidden; }
+  .dim-bar-fill { height: 100%; border-radius: 10px; transition: width 1.2s ease; }
+
+  .insight-card { background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .insight-card-title { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; font-weight: 600; }
+  .insight-list { list-style: none; }
+  .insight-list li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.6; }
+  .insight-list li:last-child { border-bottom: none; }
+  .insight-icon { flex-shrink: 0; margin-top: 2px; font-size: 15px; }
+
+  /* Collect form */
+  .collect-card { background: var(--white); border-radius: var(--radius); padding: 24px 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .collect-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .collect-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.6; }
+  .form-field { margin-bottom: 14px; }
+  .form-label { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%; padding: 13px 14px;
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 15px; font-family: inherit; color: var(--text);
+    background: var(--white); outline: none; transition: border 0.15s;
+  }
+  .form-input:focus { border-color: var(--primary); }
+  .form-hint { font-size: 11px; color: var(--text-hint); margin-top: 4px; }
+
+  .btn-submit {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--teal), #1060A0);
+    color: #fff; border: none; border-radius: var(--radius-sm);
+    font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-submit:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(29,158,117,0.3); }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Success */
+  .success-card { display: none; background: var(--teal-light); border: 1.5px solid var(--teal); border-radius: var(--radius); padding: 28px 20px; text-align: center; margin-bottom: 16px; }
+  .success-icon { font-size: 40px; margin-bottom: 12px; }
+  .success-title { font-size: 18px; font-weight: 700; color: var(--teal); margin-bottom: 8px; }
+  .success-desc { font-size: 14px; color: #2A6650; line-height: 1.7; }
+
+  .btn-retry { width: 100%; padding: 14px; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; color: var(--text-muted); cursor: pointer; font-family: inherit; margin-top: 8px; }
+  .btn-retry:hover { background: var(--bg); }
+
+  .footer-note { text-align: center; font-size: 12px; color: var(--text-hint); padding: 0 0 32px; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="badge">심리 자가진단</div>
+  <h1>감정조절 능력 테스트</h1>
+  <p>15문항 · 약 3분 소요 · 5가지 영역 분석</p>
+</div>
+
+<div class="container">
+
+  <!-- Quiz Section -->
+  <div id="quiz-section">
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span class="progress-label">진행도</span>
+        <span class="progress-num" id="prog-num">1 / 15</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="prog-fill" style="width:6.6%"></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-dim-badge" id="q-dim-badge"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-options" id="q-options"></div>
+      <div class="warn-msg" id="warn-msg">⚠ 한 가지를 선택해 주세요.</div>
+    </div>
+
+    <div class="nav-wrap">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()" disabled>이전</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">다음 →</button>
+    </div>
+  </div>
+
+  <!-- Result Section -->
+  <div id="result-section">
+    <div class="result-top">
+      <div class="result-badge">분석 결과</div>
+      <div class="result-score" id="r-score">0</div>
+      <div class="result-score-max">/ 75점</div>
+      <div class="result-type-name" id="r-type"></div>
+      <div class="result-title" id="r-title"></div>
+    </div>
+
+    <div class="dim-card">
+      <div class="dim-card-title">영역별 점수</div>
+      <div id="dim-rows"></div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-card-title">맞춤 인사이트</div>
+      <ul class="insight-list" id="insight-list"></ul>
+    </div>
+
+    <!-- Contact Form -->
+    <div class="collect-card" id="collect-card">
+      <div class="collect-title">결과 받기</div>
+      <div class="collect-desc">이름과 연락처를 남겨 주시면<br>선생님이 결과를 분석하여 개별적으로 전달해 드립니다.</div>
+
+      <div class="form-field">
+        <label class="form-label">이름</label>
+        <input class="form-input" type="text" id="inp-name" placeholder="이름을 입력해 주세요">
+      </div>
+      <div class="form-field">
+        <label class="form-label">연락처 (카카오ID 또는 전화번호)</label>
+        <input class="form-input" type="text" id="inp-contact" placeholder="카카오 ID 또는 010-0000-0000">
+        <div class="form-hint">입력하신 정보는 결과 전달 목적으로만 사용됩니다.</div>
+      </div>
+
+      <button class="btn-submit" id="btn-submit" onclick="submitResult()">결과 전송하기</button>
+    </div>
+
+    <div class="success-card" id="success-card">
+      <div class="success-icon">✅</div>
+      <div class="success-title">전송 완료!</div>
+      <div class="success-desc">선생님이 결과를 확인 후<br>개별적으로 연락드릴 예정입니다.<br>참여해 주셔서 감사합니다 😊</div>
+    </div>
+
+    <button class="btn-retry" onclick="restart()">처음부터 다시하기</button>
+  </div>
+
+</div>
+
+<div class="footer-note">
+  본 테스트는 심리 교육 목적으로 제작되었습니다.<br>
+  임상적 진단을 대체하지 않습니다.
+</div>
+
+<script>
+/* ===== 구글 앱스스크립트 URL - 아래 YOUR_SCRIPT_URL 부분을 교체하세요 ===== */
+const SCRIPT_URL = 'YOUR_SCRIPT_URL_HERE';
+/* ========================================================================= */
+
+const questions = [
+  { text: "나는 지금 내가 어떤 감정을 느끼고 있는지 잘 알아차린다.", dim: "감정인식", reverse: false },
+  { text: "감정이 격해지면 내 행동을 스스로 조절하기 어렵다.", dim: "충동조절", reverse: true },
+  { text: "슬프거나 화가 날 때 스스로를 진정시키는 방법을 알고 있다.", dim: "조절전략", reverse: false },
+  { text: "감정적으로 힘들 때 눈앞의 일에 집중하기 어렵다.", dim: "충동조절", reverse: true },
+  { text: "화가 나더라도 충동적으로 말하거나 행동하지 않으려 노력한다.", dim: "충동조절", reverse: false },
+  { text: "부정적인 감정이 한번 생기면 오래 지속된다.", dim: "조절전략", reverse: true },
+  { text: "상대방의 입장에서 그 사람의 감정을 이해하려 한다.", dim: "공감능력", reverse: false },
+  { text: "스트레스 상황에서 필요하면 주변에 도움을 요청할 수 있다.", dim: "조절전략", reverse: false },
+  { text: "내가 느끼는 감정을 적절한 방식으로 표현하기 어렵다.", dim: "감정표현", reverse: true },
+  { text: "힘든 상황에서도 긍정적인 면을 찾으려고 노력한다.", dim: "조절전략", reverse: false },
+  { text: "감정을 억누르다 보면 나중에 더 크게 폭발하는 편이다.", dim: "감정표현", reverse: true },
+  { text: "내 감정이 내 판단이나 결정에 어떤 영향을 주는지 인식한다.", dim: "감정인식", reverse: false },
+  { text: "기분이 나쁠 때 주변 사람들에게 화풀이를 하곤 한다.", dim: "공감능력", reverse: true },
+  { text: "불안하거나 두려울 때 그 감정을 다루는 나만의 방법이 있다.", dim: "조절전략", reverse: false },
+  { text: "다른 사람의 말이나 행동에 쉽게 상처받는 편이다.", dim: "감정인식", reverse: true },
+];
+const optLabels = [
+  { emoji: "😶", text: "전혀 아니다" },
+  { emoji: "😕", text: "별로 아니다" },
+  { emoji: "😐", text: "보통이다" },
+  { emoji: "🙂", text: "약간 그렇다" },
+  { emoji: "😊", text: "매우 그렇다" },
+];
+const dimColors = {
+  "감정인식": { bg: "#EBF1FB", bar: "#4F7FD4", text: "#2C5BAF" },
+  "충동조절": { bg: "#FAECE7", bar: "#D85A30", text: "#993C1D" },
+  "조절전략": { bg: "#E6F6F0", bar: "#1D9E75", text: "#0F6E56" },
+  "감정표현": { bg: "#FBEAF0", bar: "#C04C7A", text: "#72243E" },
+  "공감능력": { bg: "#EEEDFE", bar: "#6B5DD3", text: "#3C3489" },
+};
+
+let answers = new Array(15).fill(null);
+let current = 0;
+let finalScore = 0;
+let finalDims = {};
+
+function renderQ(idx) {
+  const q = questions[idx];
+  const dc = dimColors[q.dim];
+
+  document.getElementById('q-dim-badge').textContent = q.dim;
+  document.getElementById('q-dim-badge').style.background = dc.bg;
+  document.getElementById('q-dim-badge').style.color = dc.text;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('warn-msg').style.display = 'none';
+
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    const id = `opt${idx}_${i}`;
+    const div = document.createElement('div');
+    div.className = 'q-option';
+    div.innerHTML = `<input type="radio" name="q${idx}" id="${id}" value="${i}" ${answers[idx]===i?'checked':''}><label for="${id}"><span class="opt-circle"></span><span class="opt-emoji">${optLabels[i-1].emoji}</span>${optLabels[i-1].text}</label>`;
+    div.querySelector('input').addEventListener('change', () => { answers[idx] = i; });
+    opts.appendChild(div);
+  }
+
+  const pct = ((idx + 1) / 15 * 100).toFixed(1);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-num').textContent = `${idx+1} / 15`;
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').textContent = idx === 14 ? '결과 보기 ✓' : '다음 →';
+}
+
+function nextQ() {
+  if (answers[current] === null) {
+    document.getElementById('warn-msg').style.display = 'block';
+    return;
+  }
+  if (current < 14) { current++; renderQ(current); window.scrollTo({top:0,behavior:'smooth'}); }
+  else showResult();
+}
+function prevQ() {
+  if (current > 0) { current--; renderQ(current); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+
+function calcAll() {
+  let total = 0;
+  const dimSum = {}, dimCnt = {};
+  questions.forEach((q, i) => {
+    const raw = answers[i] || 3;
+    const s = q.reverse ? (6 - raw) : raw;
+    total += s;
+    if (!dimSum[q.dim]) { dimSum[q.dim] = 0; dimCnt[q.dim] = 0; }
+    dimSum[q.dim] += s; dimCnt[q.dim]++;
+  });
+  const dimAvg = {};
+  Object.keys(dimSum).forEach(d => { dimAvg[d] = +(dimSum[d] / dimCnt[d]).toFixed(1); });
+  return { total, dimAvg };
+}
+
+function getResult(score) {
+  if (score >= 64) return { type: "감정조절 강점형", title: "감정을 지혜롭게 다루는 당신", insights: ["감정을 인식하고 조절하는 능력이 전반적으로 높습니다.", "힘든 상황에서도 자신만의 대처 전략을 잘 활용합니다.", "지금의 강점을 꾸준히 유지하는 것이 중요합니다.", "더 나아가 타인의 감정을 지원하는 역할까지 시도해 보세요."] };
+  if (score >= 51) return { type: "감정조절 안정형", title: "균형 잡힌 감정 조절자", insights: ["대부분의 상황에서 감정을 잘 다루고 있습니다.", "가끔 강한 감정에 압도될 때가 있지만 회복이 빠릅니다.", "특히 점수가 낮은 영역을 집중적으로 연습해 보세요.", "마음챙김이나 감정일기 쓰기를 시작하기 좋은 시점입니다."] };
+  if (score >= 36) return { type: "감정조절 성장형", title: "감정 조절 능력을 키우는 중", insights: ["감정을 인식하는 단계에서 조절로 이어지는 연습이 필요합니다.", "충동적 반응 전에 3초 멈추는 습관을 길러 보세요.", "신뢰할 수 있는 사람과 감정 나누기를 시작해 보세요.", "전문 상담을 통해 나만의 조절 방법을 찾는 것도 좋습니다."] };
+  return { type: "감정조절 발달 필요형", title: "감정 돌봄이 필요한 시기", insights: ["현재 감정 조절에 상당한 어려움을 경험하고 있을 수 있습니다.", "감정을 억누르기보다 안전하게 표현하는 연습이 중요합니다.", "전문 심리상담을 통한 체계적인 지원을 받아보시길 권합니다.", "오늘 기분을 한 단어로 써보는 것부터 작게 시작해 보세요."] };
+}
+
+function showResult() {
+  document.getElementById('quiz-section').style.display = 'none';
+  document.getElementById('result-section').style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  const { total, dimAvg } = calcAll();
+  finalScore = total;
+  finalDims = dimAvg;
+  const res = getResult(total);
+
+  document.getElementById('r-score').textContent = total;
+  document.getElementById('r-type').textContent = res.type;
+  document.getElementById('r-title').textContent = res.title;
+
+  const dimOrder = ["감정인식", "충동조절", "조절전략", "감정표현", "공감능력"];
+  const dimRows = document.getElementById('dim-rows');
+  dimRows.innerHTML = '';
+  dimOrder.forEach(d => {
+    const pct = Math.round((dimAvg[d] / 5) * 100);
+    const dc = dimColors[d];
+    const row = document.createElement('div');
+    row.className = 'dim-row';
+    row.innerHTML = `<div class="dim-row-top"><span class="dim-name">${d}</span><span class="dim-score">${dimAvg[d]} / 5.0</span></div><div class="dim-bar-track"><div class="dim-bar-fill" style="width:0%;background:${dc.bar}" data-pct="${pct}"></div></div>`;
+    dimRows.appendChild(row);
+  });
+  setTimeout(() => {
+    document.querySelectorAll('.dim-bar-fill').forEach(b => { b.style.width = b.dataset.pct + '%'; });
+  }, 200);
+
+  const list = document.getElementById('insight-list');
+  list.innerHTML = '';
+  res.insights.forEach(txt => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="insight-icon">✦</span><span>${txt}</span>`;
+    list.appendChild(li);
+  });
+}
+
+async function submitResult() {
+  const name = document.getElementById('inp-name').value.trim();
+  const contact = document.getElementById('inp-contact').value.trim();
+  if (!name) { alert('이름을 입력해 주세요.'); return; }
+  if (!contact) { alert('연락처를 입력해 주세요.'); return; }
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.textContent = '전송 중...';
+
+  const res = getResult(finalScore);
+  const dimOrder = ["감정인식", "충동조절", "조절전략", "감정표현", "공감능력"];
+  const dimText = dimOrder.map(d => `${d}:${finalDims[d]}`).join(', ');
+
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+  const payload = {
+    name, contact,
+    score: finalScore,
+    type: res.type,
+    title: res.title,
+    dims: dimText,
+    date: dateStr,
+    rawAnswers: answers.join(',')
+  };
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    document.getElementById('collect-card').style.display = 'none';
+    document.getElementById('success-card').style.display = 'block';
+  } catch (e) {
+    alert('전송 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+    btn.disabled = false;
+    btn.textContent = '결과 전송하기';
+  }
+}
+
+function restart() {
+  answers = new Array(15).fill(null);
+  current = 0;
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('collect-card').style.display = 'block';
+  document.getElementById('success-card').style.display = 'none';
+  document.getElementById('btn-submit').disabled = false;
+  document.getElementById('btn-submit').textContent = '결과 전송하기';
+  document.getElementById('quiz-section').style.display = 'block';
+  renderQ(0);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+renderQ(0);
+</script>
+</body>
+</html>
