@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스마트폰 사용 자가점검</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 다정한 상담실의 말투, 겁주지 않기
+   IDEA: 상담실 책상 위의 체크 카드 한 장
+   PICTURE: 점검지 자체(문항 카드), 결과는 네 영역 막대
+   COLOUR and TYPE: 숲 초록 + 연초록 바탕 + 주황 강조 / IBM Plex Sans KR + Noto Sans KR
+   LAYOUT: 한 줄 기둥, 위에 제목·대상 선택, 아래 문항, 끝에 결과와 상담 안내 */
+:root{color-scheme:light dark;--bg:light-dark(#eef6ef,#0f1a13);--card:light-dark(#ffffff,#18261c);--ink:light-dark(#16281c,#e8f3ea);--soft:light-dark(#57705e,#a6bfac);--plum:light-dark(#2f6b45,#8fd1a5);--plumbg:light-dark(#dcece0,#22382a);--coral:light-dark(#e0703f,#ffa077);--line:light-dark(#cfe2d4,#2c4434)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;line-height:1.2;text-wrap:balance;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--plum);color:light-dark(#fff,#0f1a13);padding:clamp(32px,6vw,64px) 0 clamp(28px,5vw,48px)}
+.top h1{font-size:clamp(30px,6vw,46px)}
+.top p{max-width:34em;margin:14px 0 0;opacity:.92}
+.who{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.who button{min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;font-weight:700}
+.who button[aria-pressed=true]{background:light-dark(#fff,#0f1a13);color:var(--plum);border-color:transparent}
+</style>
+<header class="top">
+  <div class="wrap">
+    <h1>스마트폰, 요즘 얼마나 쓰고 있나요?</h1>
+    <p>12개 문항에 답하면 스마트폰 사용 습관을 네 가지 면에서 돌아볼 수 있습니다. 3분이면 끝나고, 답한 내용은 어디에도 저장되거나 전송되지 않습니다.</p>
+    <div class="who" role="group" aria-label="누구를 점검할까요">
+      <button type="button" data-who="self" aria-pressed="true">나를 점검해요</button>
+      <button type="button" data-who="child" aria-pressed="false">우리 아이를 살펴봐요 (보호자용)</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.qs{padding:28px 0 8px}
+.guide{color:var(--soft);font-size:15px;margin:0 0 18px}
+.area{margin:26px 0 10px;font-size:15px;color:var(--plum);font-weight:700}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;margin-bottom:12px}
+.q.missing{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral)}
+.q p{margin:0 0 12px;font-weight:500;font-size:17px}
+.q p b{color:var(--plum);margin-right:6px}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0;inset:0}
+.opts span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px;border-radius:12px;background:var(--plumbg);font-size:14px;line-height:1.3;transition:background .15s}
+.opts input:checked+span{background:var(--plum);color:light-dark(#fff,#0f1a13);font-weight:700}
+.opts input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+@media(max-width:480px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:12px 0;border-top:1px solid var(--line);margin-top:20px}
+.bar .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.prog{flex:1 1 160px;height:8px;border-radius:8px;background:var(--plumbg);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--plum);transition:width .25s}
+.cnt{font-size:14px;color:var(--soft);white-space:nowrap}
+.go{min-height:48px;padding:10px 26px;border:0;border-radius:999px;background:var(--coral);color:#fff;font-weight:700}
+</style>
+<main>
+  <section class="qs wrap" aria-label="문항">
+    <p class="guide" id="guide">최근 한 달 동안의 내 모습을 떠올리며, 가장 가까운 답을 고르세요.</p>
+    <form id="form"></form>
+  </section>
+  <div class="bar"><div class="wrap">
+    <div class="prog" aria-hidden="true"><i id="pi"></i></div>
+    <span class="cnt" id="cnt">0 / 12</span>
+    <button class="go" type="button" id="go">결과 보기</button>
+  </div></div>
+
+<style>
+.res{display:none;padding:36px 0 12px}
+.res.on{display:block}
+.verdict{background:var(--card);border-radius:20px;padding:clamp(22px,4vw,34px);border:1px solid var(--line)}
+.lvl{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;color:#fff}
+.verdict h2{font-size:clamp(26px,5vw,36px);margin:14px 0 8px}
+.score{font-size:15px;color:var(--soft);margin:0 0 16px}
+.verdict>p{margin:0 0 10px}
+.rows{margin:22px 0 4px;display:grid;gap:14px}
+.row .t{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:500}
+.row .t span:last-child{color:var(--soft);white-space:nowrap}
+.track{height:12px;border-radius:12px;background:var(--plumbg);margin-top:6px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:12px;background:var(--plum)}
+.row.top .track i{background:var(--coral)}
+.tips{margin-top:22px;background:var(--plumbg);border-radius:20px;padding:clamp(20px,4vw,30px)}
+.tips h3{font-size:20px;margin-bottom:10px}
+.tips ul{margin:0;padding-left:1.2em}.tips li{margin:6px 0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.acts button{min-height:46px;padding:10px 20px;border-radius:999px;border:2px solid var(--plum);background:transparent;color:var(--plum);font-weight:700}
+#copied{font-size:14px;color:var(--soft);align-self:center}
+</style>
+  <section class="res wrap" id="res" aria-live="polite">
+    <div class="verdict">
+      <span class="lvl" id="lvl"></span>
+      <h2 id="vh"></h2>
+      <p class="score" id="vs"></p>
+      <p id="vt"></p>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div class="tips">
+      <h3 id="th"></h3>
+      <ul id="tl"></ul>
+    </div>
+    <div class="acts">
+      <button type="button" id="copy">결과 글로 복사하기</button>
+      <button type="button" id="again">처음부터 다시 하기</button>
+      <span id="copied"></span>
+    </div>
+  </section>
+</main>
+
+<style>
+.help{background:var(--plum);color:light-dark(#fff,#0f1a13);margin-top:40px;padding:clamp(30px,5vw,52px) 0}
+.help h2{font-size:clamp(24px,4vw,32px);margin-bottom:10px}
+.help p{margin:6px 0;max-width:36em}
+.help .tel{font-size:clamp(24px,5vw,32px);font-weight:700;font-family:"IBM Plex Sans KR",sans-serif;margin:14px 0 4px;white-space:nowrap}
+.help a{color:inherit}
+.note{padding:26px 0 40px;font-size:14px;color:var(--soft)}
+.note p{margin:6px 0}
+.note a{color:var(--plum)}
+</style>
+<section class="help">
+  <div class="wrap">
+    <h2>혼자 고민하지 않으셔도 됩니다</h2>
+    <p>스마트폰 사용 뒤에는 외로움, 스트레스, 공부 부담, 부모와 아이 사이의 갈등이 숨어 있는 경우가 많습니다. 점검 결과가 마음에 걸린다면 편하게 연락 주세요.</p>
+    <p class="tel"><a href="tel:01082002853">010-8200-2853</a></p>
+    <p>마음엘 심리상담센터 · 서울 서초구 효령로 117 보리빌딩 3층 (방배역 3번 출구 바로 앞)</p>
+  </div>
+</section>
+<footer class="note wrap">
+  <p>이 점검지는 마음엘 심리상담센터가 상담 안내를 위해 직접 만든 자가점검 도구입니다. 표준화된 진단 검사가 아니므로 점수는 생활 습관을 돌아보는 참고용으로만 보시고, 정확한 평가는 전문가 상담을 통해 받으시기 바랍니다.</p>
+  <p>국가 표준 척도로 점검해 보고 싶다면 한국지능정보사회진흥원 <a href="https://www.iapc.or.kr" target="_blank" rel="noopener">스마트쉼센터</a>(1599-0075)의 과의존 진단을 이용하실 수 있습니다.</p>
+  <p>© 마음엘 심리상담센터. 문항과 해설의 무단 복제를 금합니다.</p>
+</footer>
+
+<script>
+{
+const AREAS=[
+ {n:'스스로 조절하기',k:'조절'},
+ {n:'마음이 쏠리는 정도',k:'쏠림'},
+ {n:'일상생활의 변화',k:'생활'},
+ {n:'관계의 변화',k:'관계'}];
+const Q=[
+ [0,'계획했던 시간보다 더 오래 쓰게 된다.','정해 둔 시간보다 더 오래 쓴다.'],
+ [0,'줄여 보자고 마음먹어도 며칠 가지 못한다.','줄이기로 약속해도 며칠 가지 못한다.'],
+ [0,'해야 할 일이 있어도 휴대폰부터 손에 쥔다.','숙제나 할 일보다 휴대폰을 먼저 찾는다.'],
+ [1,'휴대폰이 곁에 없으면 불안하거나 허전하다.','휴대폰이 없으면 안절부절못하거나 짜증을 낸다.'],
+ [1,'쓰지 않을 때도 알림이나 새 소식이 궁금해 자꾸 들여다본다.','쓰지 않을 때도 자꾸 화면을 켜서 확인한다.'],
+ [1,'속상하거나 답답할 때 다른 방법보다 휴대폰을 먼저 찾는다.','속상하거나 심심할 때 다른 놀이보다 휴대폰부터 찾는다.'],
+ [2,'휴대폰을 보느라 잠드는 시간이 늦어진다.','휴대폰을 보느라 잠드는 시간이 늦어진다.'],
+ [2,'공부나 일을 할 때 집중이 잘 안 되고 능률이 떨어졌다.','공부할 때 집중하지 못하고 성적이나 과제에 영향이 있다.'],
+ [2,'예전에 즐기던 운동, 취미, 바깥 활동이 줄었다.','예전에 좋아하던 운동, 놀이, 바깥 활동이 줄었다.'],
+ [3,'휴대폰 사용 문제로 가족과 부딪친 적이 있다.','휴대폰 사용 문제로 가족과 자주 다툰다.'],
+ [3,'누군가와 함께 있으면서도 휴대폰을 보는 일이 잦다.','가족과 함께 있을 때도 휴대폰만 보는 일이 잦다.'],
+ [3,'쓴 시간을 줄여서 말하거나 몰래 쓴 적이 있다.','쓴 시간을 줄여서 말하거나 몰래 쓴 적이 있다.']];
+const OPT=['전혀 아니다','가끔 그렇다','자주 그렇다','거의 항상'];
+const TIPS=[
+ ['사용 시간을 정할 때는 "얼마나"보다 "언제 끝낼지"를 정하세요. 끝나는 시각에 알람을 맞춰 두면 훨씬 지키기 쉽습니다.','처음부터 크게 줄이기보다 하루 20~30분씩 줄여 보세요. 작은 성공이 다음 성공을 부릅니다.','할 일을 먼저 끝낸 뒤 쓰는 순서를 정해 두세요.'],
+ ['알림은 꼭 필요한 것만 남기고 끄세요. 알림이 줄면 확인하고 싶은 마음도 함께 줄어듭니다.','마음이 답답할 때 휴대폰 대신 할 수 있는 일(산책, 음악, 누군가와 통화)을 미리 두세 가지 정해 두세요.','휴대폰을 손 닿지 않는 곳에 두는 "쉼 시간"을 하루 한 번 만들어 보세요.'],
+ ['잠들기 30분 전에는 휴대폰을 침실 밖에서 충전하세요. 수면이 회복되면 집중력도 함께 돌아옵니다.','공부나 일을 할 때는 휴대폰을 다른 방에 두세요. 책상 위에 있기만 해도 집중이 흐트러집니다.','예전에 즐기던 활동 하나를 이번 주에 다시 해 보세요.'],
+ ['식사 시간과 대화 시간에는 모두 휴대폰을 내려놓는 가족 약속을 만들어 보세요. 어른이 먼저 지키는 것이 가장 효과적입니다.','사용 규칙은 일방적으로 정하기보다 함께 의논해서 정해야 오래 갑니다.','몰래 쓰는 행동은 혼내기보다 "왜 숨겨야 했는지" 마음을 먼저 물어봐 주세요.']];
+let who='self';
+const form=document.getElementById('form');
+function draw(){
+ let h='',last=-1;
+ Q.forEach((q,i)=>{
+  if(q[0]!==last){last=q[0];h+=`<p class="area">${AREAS[last].n}</p>`}
+  h+=`<fieldset class="q" id="q${i}" style="border-style:solid"><legend class="sr" style="position:absolute;left:-9999px">${i+1}번 문항</legend><p><b>${i+1}</b>${who==='self'?q[1]:q[2]}</p><div class="opts">`+
+   OPT.map((o,v)=>`<label><input type="radio" name="a${i}" value="${v+1}"><span>${o}</span></label>`).join('')+`</div></fieldset>`;
+ });
+ form.innerHTML=h;
+ document.getElementById('guide').textContent=who==='self'
+  ?'최근 한 달 동안의 내 모습을 떠올리며, 가장 가까운 답을 고르세요.'
+  :'최근 한 달 동안 지켜본 아이의 모습을 떠올리며, 가장 가까운 답을 고르세요. 가능하면 아이와 함께 이야기 나누며 답해 보세요.';
+ prog();
+}
+function vals(){return Q.map((_,i)=>{const c=form.querySelector(`input[name=a${i}]:checked`);return c?+c.value:0})}
+function prog(){const n=vals().filter(Boolean).length;document.getElementById('pi').style.width=(n/Q.length*100)+'%';document.getElementById('cnt').textContent=`${n} / ${Q.length}`}
+form.addEventListener('change',e=>{prog();const f=e.target.closest('.q');if(f)f.classList.remove('missing')});
+document.querySelectorAll('.who button').forEach(b=>b.addEventListener('click',()=>{
+ if(b.dataset.who===who)return;
+ const keep=vals();who=b.dataset.who;
+ document.querySelectorAll('.who button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ draw();keep.forEach((v,i)=>{if(v){const r=form.querySelector(`input[name=a${i}][value="${v}"]`);if(r)r.checked=true}});prog();
+ document.getElementById('res').classList.remove('on');
+}));
+let summary='';
+document.getElementById('go').addEventListener('click',()=>{
+ const v=vals();const miss=v.findIndex(x=>!x);
+ if(miss>-1){v.forEach((x,i)=>{if(!x)document.getElementById('q'+i).classList.add('missing')});document.getElementById('q'+miss).scrollIntoView({behavior:'smooth',block:'center'});return}
+ const total=v.reduce((a,b)=>a+b,0);
+ const area=AREAS.map((a,k)=>{const s=v.filter((_,i)=>Q[i][0]===k).reduce((x,y)=>x+y,0);return{...a,k,s,p:(s-3)/9}});
+ const topA=[...area].sort((a,b)=>b.s-a.s)[0];
+ const child=who==='child';
+ let L;
+ if(total>=32)L={t:'도움을 받아 보기를 권해요',c:'#c0392b',h:child?'아이의 스마트폰 사용이 생활 여러 곳에 영향을 주고 있어 보여요':'스마트폰 사용이 생활 여러 곳에 영향을 주고 있어 보여요',d:child?'혼자 규칙을 세우고 지키게 하기는 쉽지 않은 단계일 수 있습니다. 아이를 탓하기보다, 휴대폰에 기대게 된 마음을 함께 살펴볼 전문가의 도움을 받아 보시기를 권합니다.':'의지만으로 바꾸기는 쉽지 않은 단계일 수 있습니다. 스마트폰에 기대게 된 마음의 이유를 전문가와 함께 살펴보시기를 권합니다.'};
+ else if(total>=24)L={t:'조금 살펴볼 때예요',c:'#d9822b',h:child?'아이의 사용 습관에 신경 써야 할 신호가 보여요':'사용 습관에 신경 써야 할 신호가 보여요',d:child?'지금 가족이 함께 규칙을 세우면 충분히 좋아질 수 있는 시기입니다. 아래 방법부터 시작해 보시고, 갈등이 커지면 상담을 활용해 주세요.':'지금 습관을 조금씩 다듬으면 충분히 좋아질 수 있는 시기입니다. 아래 방법부터 시작해 보세요.'};
+ else L={t:'균형을 잘 지키고 있어요',c:'#3b7d5c',h:child?'아이가 스마트폰을 비교적 균형 있게 쓰고 있어요':'스마트폰을 비교적 균형 있게 쓰고 있어요',d:'지금의 좋은 습관을 이어 가세요. 다만 시험 기간, 방학, 힘든 일이 있을 때는 사용이 갑자기 늘 수 있으니 가끔 다시 점검해 보세요.'};
+ const lv=document.getElementById('lvl');lv.textContent=L.t;lv.style.background=L.c;
+ document.getElementById('vh').textContent=L.h;
+ document.getElementById('vs').textContent=`총점 ${total}점 / 48점 (12~23 균형 · 24~31 살펴보기 · 32 이상 도움 권함)`;
+ document.getElementById('vt').textContent=L.d;
+ document.getElementById('rows').innerHTML=area.map(a=>`<div class="row${a===topA&&a.s>3?' top':''}"><div class="t"><span>${a.n}</span><span>${a.s} / 12점</span></div><div class="track"><i style="width:${Math.max(4,a.p*100)}%"></i></div></div>`).join('');
+ document.getElementById('th').textContent=`가장 높게 나온 영역: ${topA.n}`;
+ document.getElementById('tl').innerHTML=TIPS[topA.k].map(t=>`<li>${t}</li>`).join('');
+ summary=`[스마트폰 사용 자가점검 결과 · ${child?'보호자용':'본인용'}]\n총점 ${total}/48 (${L.t})\n`+area.map(a=>`- ${a.n}: ${a.s}/12`).join('\n')+`\n\n마음엘 심리상담센터 010-8200-2853`;
+ const r=document.getElementById('res');r.classList.add('on');r.scrollIntoView({behavior:'smooth'});
+ document.getElementById('copied').textContent='';
+});
+document.getElementById('copy').addEventListener('click',async()=>{
+ const m=document.getElementById('copied');
+ try{await navigator.clipboard.writeText(summary);m.textContent='복사했어요. 상담 문의 문자에 붙여 넣으셔도 좋아요.'}
+ catch(e){m.textContent='복사가 막혀 있어요. 화면을 캡처해 주세요.'}
+});
+document.getElementById('again').addEventListener('click',()=>{form.reset();prog();document.getElementById('res').classList.remove('on');window.scrollTo({top:0,behavior:'smooth'})});
+draw();
+}
+</script>
+</body>
+</html>
