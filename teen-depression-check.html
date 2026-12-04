@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>청소년 우울 자기검사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 다정하고 차분하게, 청소년에게 말 거는 상담실 안내지
+   IDEA: 숲속 쉼터 벤치에 놓인 마음 체크 카드
+   PICTURE: 검사 카드 자체가 그림 — 초록 바탕 위 한 장의 카드, 위로 자라는 잎 진행바
+   COLOUR/TYPE: 깊은 숲 초록 바탕, 연잎 초록 보조, 햇살 노랑 포인트 / Gowun Dodum 제목 + Noto Sans KR 본문
+   LAYOUT: 가운데 한 칸 카드, 시작 → 9문항 → 결과 */
+:root{color-scheme:light dark;
+--bg:light-dark(#2f6b4f,#163327);--bg2:light-dark(#3f8562,#1f4636);
+--card:light-dark(#fbfdf8,#20372c);--ink:light-dark(#1d3328,#e9f3ec);--soft:light-dark(#5b7265,#a9c2b3);
+--leaf:light-dark(#cfe8d3,#2c5240);--accent:light-dark(#f2c14e,#f2c14e);--line:light-dark(#dbe8de,#34574a);--warn:light-dark(#b8452f,#ff9c86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg));color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.q{font-family:"Gowun Dodum","Noto Sans KR",sans-serif;font-weight:400;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:620px;margin:0 auto;padding:clamp(24px,5vw,56px) 16px 40px}
+.top{color:#eef7f0;text-align:center;margin-bottom:22px}
+.top small{opacity:.85;font-size:14px}
+.card{background:var(--card);border-radius:24px;padding:clamp(22px,5vw,40px);box-shadow:0 18px 40px rgba(8,30,20,.28)}
+.intro{text-align:center}
+.intro h1{font-size:clamp(32px,7vw,44px);line-height:1.15;margin-bottom:14px}
+.intro p{color:var(--soft);font-size:17px;margin:0 0 6px}
+.sprout{width:120px;height:96px;margin:0 auto 10px;display:block}
+.facts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 26px}
+.facts span{background:var(--leaf);border-radius:999px;padding:6px 14px;font-size:14px}
+.go{background:var(--bg);color:#fff;border:0;border-radius:14px;padding:16px 28px;font-size:17px;font-weight:700;min-height:52px;width:100%;max-width:320px}
+.go:hover{filter:brightness(1.1)}
+.fine{font-size:13px;color:var(--soft);margin-top:18px;text-align:left}
+</style>
+<div class="wrap">
+  <div class="top"><small>마음엘 심리상담센터 · 마음 체크</small></div>
+
+  <section class="card intro" id="start">
+    <svg class="sprout" viewBox="0 0 120 96" aria-hidden="true">
+      <ellipse cx="60" cy="88" rx="38" ry="6" fill="currentColor" opacity=".08"/>
+      <path d="M60 88 V44" stroke="#3f8562" stroke-width="5" stroke-linecap="round"/>
+      <path d="M60 52 C36 52 24 34 26 18 C46 18 60 30 60 52Z" fill="#5fa77c"/>
+      <path d="M60 46 C82 46 96 30 94 12 C72 12 60 26 60 46Z" fill="#8cc79a"/>
+      <path d="M60 46 C70 34 80 24 92 14" stroke="#fbfdf8" stroke-width="2" opacity=".6" fill="none"/>
+      <circle cx="98" cy="22" r="7" fill="#f2c14e"/>
+    </svg>
+    <h1>청소년 우울<br>자기검사</h1>
+    <p>최근 2주 동안의 마음 상태를<br>9문항으로 확인해보세요.</p>
+    <div class="facts"><span>9문항</span><span>약 2분</span><span>답은 저장되지 않아요</span></div>
+    <button class="go" id="begin">검사 시작하기</button>
+    <p class="fine">이 검사는 국제적으로 널리 쓰이는 우울 선별 도구 PHQ-9과 청소년용 PHQ-A를 바탕으로, 청소년이 읽기 쉽게 문장을 다듬은 것입니다. 병을 진단하는 검사가 아니라, 지금 내 마음이 얼마나 지쳐 있는지 살펴보는 도구예요.</p>
+  </section>
+
+<style>
+#quiz{display:none}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.track{flex:1;height:10px;background:var(--leaf);border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#5fa77c,var(--accent));border-radius:999px;transition:width .35s ease}
+.count{font-size:14px;color:var(--soft);white-space:nowrap}
+.lead{font-size:14px;color:var(--soft);margin:0 0 8px}
+.q{font-size:clamp(22px,5vw,27px);line-height:1.4;margin-bottom:24px;min-height:3.2em}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:56px;font-size:16px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#5fa77c}
+.opt[aria-pressed=true]{border-color:var(--bg);background:var(--leaf);font-weight:700}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.opt[aria-pressed=true] .dot{border-color:var(--bg);background:var(--bg)}
+.opt[aria-pressed=true] .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.nav{display:flex;justify-content:space-between;margin-top:22px}
+.back{background:none;border:0;color:var(--soft);padding:10px 4px;min-height:44px;font-size:15px}
+.back:disabled{visibility:hidden}
+</style>
+  <section class="card" id="quiz" aria-live="polite">
+    <div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span class="count" id="count">1 / 9</span></div>
+    <p class="lead">최근 2주 동안, 다음 일로 얼마나 자주 힘들었나요?</p>
+    <h2 class="q" id="qtext"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="nav"><button class="back" id="back">← 이전 문항</button></div>
+  </section>
+
+<style>
+#result{display:none}
+.score{text-align:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.score .n{font-family:"Gowun Dodum",sans-serif;font-size:clamp(56px,14vw,76px);line-height:1;color:var(--bg)}
+:root[data-theme=dark] .score .n{color:#8cc79a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .score .n{color:#8cc79a}}
+.score .of{color:var(--soft);font-size:17px}
+.score h2{font-size:clamp(26px,6vw,32px);margin-top:10px}
+.scale{display:grid;grid-template-columns:4fr 5fr 5fr 5fr 8fr;gap:4px;margin:18px 0 6px}
+.scale div{height:12px;border-radius:4px;background:var(--leaf);position:relative}
+.scale div.on{background:var(--accent)}
+.scale-l{display:grid;grid-template-columns:4fr 5fr 5fr 5fr 8fr;gap:4px;font-size:13px;color:var(--soft);text-align:center}
+.msg p{margin:0 0 12px}
+.alert{border:2px solid var(--warn);border-radius:16px;padding:18px;margin:18px 0}
+.alert h3{margin:0 0 8px;font-size:18px;color:var(--warn)}
+.alert p{margin:0 0 10px}
+.lines{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.lines li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--leaf);border-radius:10px;padding:10px 14px}
+.lines b{white-space:nowrap}
+.center{margin-top:20px;padding:16px;border-radius:14px;background:var(--leaf)}
+.center p{margin:0}
+.again{display:block;margin:22px auto 0}
+</style>
+  <section class="card" id="result" aria-live="polite">
+    <div class="score">
+      <div class="n" id="rn">0</div><div class="of">/ 27점</div>
+      <h2 id="rtitle"></h2>
+      <div class="scale" id="scale"><div></div><div></div><div></div><div></div><div></div></div>
+      <div class="scale-l"><span>0–4</span><span>5–9</span><span>10–14</span><span>15–19</span><span>20–27</span></div>
+    </div>
+    <div class="msg" id="rmsg"></div>
+    <div class="alert" id="alert" hidden>
+      <h3>지금 바로 이야기 나눌 사람이 필요해요</h3>
+      <p>9번 문항에 ‘전혀 없었다’가 아닌 답을 골랐어요. 점수가 낮아도 이 마음은 혼자 견디지 않아도 돼요. 오늘 부모님, 선생님, 믿을 수 있는 어른에게 꼭 말해 주세요. 지금 바로 연결되는 곳도 있어요.</p>
+      <ul class="lines">
+        <li><span>자살예방 상담전화 (24시간)</span><b>109</b></li>
+        <li><span>청소년 상담전화 (24시간)</span><b>1388</b></li>
+        <li><span>위급할 때</span><b>119</b></li>
+      </ul>
+    </div>
+    <div class="center">
+      <p><b>마음엘 심리상담센터</b><br>서울 서초구 효령로 117 보리빌딩 3층 (방배역 3번 출구 앞)<br>상담 문의 <b style="white-space:nowrap">010-8200-2853</b></p>
+    </div>
+    <p class="fine">이 결과는 진단이 아니라 참고용입니다. 한국 청소년 대상 연구(K-PHQ-9A)에서는 9점 이상을 전문 상담이 필요한 기준점으로 보고하고 있어요. 점수와 상관없이 마음이 힘들다면 상담을 받아 보는 것이 좋아요.</p>
+    <button class="go again" id="again">다시 하기</button>
+  </section>
+</div>
+
+<script>
+{
+const Q=[
+"평소 좋아하던 일(친구와 놀기, 취미, 게임 등)이 재미없거나 하고 싶지 않았다",
+"기분이 가라앉거나, 자꾸 짜증이 나거나, 앞으로 나아질 것 같지 않았다",
+"잠들기 어렵거나 자다가 자주 깼다. 또는 너무 많이 잤다",
+"피곤하거나 기운이 거의 없었다",
+"입맛이 없거나 몸무게가 줄었다. 또는 평소보다 훨씬 많이 먹었다",
+"내가 별로인 사람 같거나, 나 자신이나 가족을 실망시켰다고 느꼈다",
+"수업, 숙제, 책 읽기, 영상 보기 같은 일에 집중하기 어려웠다",
+"다른 사람이 알아챌 만큼 말이나 행동이 느려졌다. 또는 반대로 가만히 있지 못하고 안절부절못했다",
+"차라리 죽는 게 낫겠다고 생각하거나, 어떤 식으로든 나를 해치고 싶은 생각이 들었다"];
+const O=["전혀 없었다","며칠 그랬다","일주일 넘게 그랬다","거의 매일 그랬다"];
+const B=[
+{max:4,t:"마음이 비교적 편안해요",m:"최근 2주 동안 우울한 마음이 거의 없었어요. 지금처럼 잘 자고, 잘 먹고, 좋아하는 일을 하는 시간을 지켜 주세요."},
+{max:9,t:"조금 지쳐 있어요",m:"가벼운 우울감이 있어요. 누구에게나 있을 수 있는 정도지만, 힘든 일이 계속된다면 가까운 사람에게 털어놓거나 2주 뒤에 다시 검사해 보세요."},
+{max:14,t:"마음이 꽤 힘든 상태예요",m:"중간 정도의 우울감이 있어요. 혼자 버티기보다 부모님, 선생님, 상담 선생님과 이야기를 나눠 보길 권해요."},
+{max:19,t:"마음이 많이 힘든 상태예요",m:"우울감이 꽤 높아요. 전문 상담을 받아 보는 것이 좋아요. 도움을 청하는 건 약한 게 아니라 나를 돌보는 방법이에요."},
+{max:27,t:"지금 도움이 꼭 필요해요",m:"우울감이 매우 높아요. 가능한 한 빨리 믿을 수 있는 어른에게 알리고, 전문가의 도움을 받아 주세요."}];
+const $=id=>document.getElementById(id);
+let i=0,a=new Array(9).fill(null);
+const show=id=>["start","quiz","result"].forEach(s=>$(s).style.display=s===id?"block":"none");
+function render(){
+  $("count").textContent=(i+1)+" / 9";
+  $("fill").style.width=(i/9*100)+"%";
+  $("qtext").textContent=(i+1)+". "+Q[i];
+  $("opts").innerHTML=O.map((o,k)=>`<button class="opt" data-v="${k}" aria-pressed="${a[i]===k}"><span class="dot"></span>${o}</button>`).join("");
+  $("back").disabled=i===0;
+}
+function finish(){
+  const s=a.reduce((x,y)=>x+y,0),bi=B.findIndex(b=>s<=b.max),b=B[bi];
+  $("rn").textContent=s;$("rtitle").textContent=b.t;
+  $("rmsg").innerHTML="<p></p>";$("rmsg").firstChild.textContent=b.m;
+  [...$("scale").children].forEach((d,k)=>d.classList.toggle("on",k===bi));
+  $("alert").hidden=!(a[8]>0);
+  show("result");window.scrollTo(0,0);
+}
+$("opts").addEventListener("click",e=>{
+  const btn=e.target.closest(".opt");if(!btn)return;
+  a[i]=+btn.dataset.v;render();
+  setTimeout(()=>{if(i<8){i++;render()}else{$("fill").style.width="100%";finish()}},220);
+});
+$("back").addEventListener("click",()=>{if(i>0){i--;render()}});
+$("begin").addEventListener("click",()=>{i=0;a.fill(null);render();show("quiz")});
+$("again").addEventListener("click",()=>{i=0;a.fill(null);show("start");window.scrollTo(0,0)});
+}
+</script>
+</body>
+</html>
